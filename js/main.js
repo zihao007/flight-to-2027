@@ -50,7 +50,6 @@ class FPVFireworksApp {
     this._exposeDebug();
 
     this.director.seedOpeningVolley();
-    this._tryStartMusic(false);
 
     this._clock = new THREE.Clock();
     this._animate();
@@ -296,7 +295,9 @@ class FPVFireworksApp {
   }
 
   async _tryStartMusic() {
-    return false;
+    // 只解锁烟花音效（没有背景音乐）
+    try { await this.music.play(); } catch (_) {}
+    return true;
   }
 
   _showStatus(msg) {
