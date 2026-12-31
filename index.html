@@ -52,8 +52,6 @@
   <div id="montage-bridge" aria-hidden="true"></div>
 
   <div id="hud">
-    <button id="music-prompt" type="button" class="music-prompt">点击开启音乐 · Tap for Sound</button>
-
     <div id="gesture-guide" aria-hidden="true">
       <span>食指 转向 · Point</span>
       <span>捏合 连射 · Pinch</span>
@@ -61,8 +59,8 @@
     </div>
 
     <div class="subtitle-wrap" id="subtitle-wrap">
-      <div class="sub-cn" id="sub-cn">跨年的烟火</div>
-      <div class="sub-en" id="sub-en">New Year's fireworks</div>
+      <div class="sub-cn" id="sub-cn">小明同学 新年快乐</div>
+      <div class="sub-en" id="sub-en"></div>
     </div>
 
     <div id="status-toast"></div>
@@ -71,27 +69,6 @@
       <button id="btn-mode" class="pill-btn" type="button" title="切换巡航 / 自由飞 · Cruise / Free Fly (V)">巡航</button>
       <button id="btn-salvo" class="pill-btn" type="button" title="跨海齐射 · Waterfront Salvo (F)">齐射</button>
       <button id="btn-2027" class="pill-btn" type="button" title="绽放 2027 · 2027 Finale (2)">2027</button>
-      <div class="dock-menu-wrap">
-        <button id="btn-photos-menu" class="pill-btn icon-btn active" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="照片菜单 · Photos" title="照片 · Photos (O)">
-          <svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="3" />
-            <circle cx="8.5" cy="9.5" r="1.6" />
-            <path d="M21 15.5l-4.6-4.6a1.2 1.2 0 0 0-1.7 0L7 19" />
-            <line class="ico-slash" x1="4" y1="20" x2="20" y2="4" />
-          </svg>
-        </button>
-        <div id="photo-popover" class="dock-popover" role="menu" aria-label="照片选项 · Photo Options">
-          <button id="btn-photos" class="popover-item" type="button" role="menuitem">
-            <span class="pop-cn">换照片</span>
-            <span class="pop-en">Change Photos</span>
-          </button>
-          <button id="btn-photos-toggle" class="popover-item" type="button" role="menuitem">
-            <span class="pop-cn" id="lbl-photos-toggle-cn">关闭</span>
-            <span class="pop-en" id="lbl-photos-toggle-en">Hide Photos</span>
-          </button>
-        </div>
-      </div>
-      <input id="inp-photos" type="file" accept="image/*" multiple hidden />
       <button id="btn-gesture" class="pill-btn icon-btn" type="button" aria-label="摄像头手势 · Hand Gestures" title="摄像头手势控制 · Hand Gestures (G)">
         <svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 11V6.5a1.5 1.5 0 0 0-3 0V10" />
@@ -100,7 +77,6 @@
           <path d="M9 11V8.5a1.5 1.5 0 0 0-3 0V14a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V10.5a1.5 1.5 0 0 0-3 0V12" />
         </svg>
       </button>
-      <button id="btn-mute" class="pill-btn" type="button" title="开启或静音音乐 · Sound / Mute (M)">静音</button>
       <button id="btn-pure" class="pill-btn" type="button" title="隐藏界面 · Hide HUD (H)">隐藏</button>
     </nav>
   </div>
