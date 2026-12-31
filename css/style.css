@@ -694,8 +694,8 @@ body.pure-mode.gesture-active #btn-pip-pure {
   bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 12;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 9px;
+  letter-spacing: 0.06em;
   color: rgba(255, 246, 226, 0.34);
   text-decoration: none;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
@@ -900,7 +900,7 @@ body.pure-mode.pure-pip-on #gesture-pip.active {
   .author-credit {
     left: max(12px, env(safe-area-inset-left));
     bottom: max(62px, calc(env(safe-area-inset-bottom) + 56px));
-    font-size: 10px;
+    font-size: 8px;
   }
   .gesture-view {
     width: 120px;
