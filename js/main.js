@@ -18,15 +18,8 @@ import { MusicBeatEngine } from './audio.js';
 import { HandGestureController } from './gestures.js';
 
 const SUBTITLES = [
-  { t: 0.0, cn: '跨年的烟火', en: "New Year's fireworks" },
-  { t: 4.2, cn: '绽放天空', en: 'Blooming in the sky' },
-  { t: 8.0, cn: '我想起我们 最快乐时的笑容', en: 'I think of us, the smile of the happiest moment' },
-  { t: 15.7, cn: '我曾经走过多遥远的路', en: 'What a long way to go' },
-  { t: 19.5, cn: '跨越过多少海洋去看你', en: 'How many oceans have I crossed to see you?' },
-  { t: 22.3, cn: '孤单的黑夜途中', en: 'On the way to the lonely night' },
-  { t: 25.2, cn: '2027 · 只要想着你 我就不会惶恐', en: "2027 · Just think of you, I won't panic" },
+  { t: 0.0, cn: '小明同学 新年快乐', en: '' },
 ];
-
 class FPVFireworksApp {
   constructor() {
     this.stage = document.getElementById('stage');
@@ -200,6 +193,7 @@ class FPVFireworksApp {
     );
 
     this.montage = new CinemaPhotoMontage();
+    this.montage.setEnabled(false);   // 个人自用改动：不显示照片快闪
 
     this.director = new FPVDroneDirector(this.camera, this.pyro, (strength) => {
       if (this.el && this.el.beatPulse) {
@@ -256,11 +250,6 @@ class FPVFireworksApp {
       statusToast: document.getElementById('status-toast'),
     };
 
-    this.el.musicPrompt.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this._tryStartMusic(true);
-    });
-
     this.el.btnMode.addEventListener('click', () => {
       const next = this.director.mode === 'auto' ? 'free' : 'auto';
       this.director.setMode(next);
@@ -281,67 +270,6 @@ class FPVFireworksApp {
       this._showStatus('2027 绽放 · Finale');
     });
 
-    const setPhotoMenuOpen = (open) => {
-      if (!this.el.photoPopover || !this.el.btnPhotosMenu) return;
-      this.el.photoPopover.classList.toggle('open', open);
-      this.el.btnPhotosMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
-    };
-
-    const syncPhotosToggleUI = (on) => {
-      if (this.el.btnPhotosMenu) {
-        this.el.btnPhotosMenu.classList.toggle('active', on);
-        this.el.btnPhotosMenu.classList.toggle('is-off', !on);
-      }
-      if (this.el.lblPhotosToggleCn) this.el.lblPhotosToggleCn.textContent = on ? '关闭' : '开启';
-      if (this.el.lblPhotosToggleEn) this.el.lblPhotosToggleEn.textContent = on ? 'Hide Photos' : 'Show Photos';
-    };
-
-    if (this.el.btnPhotosMenu) {
-      this.el.btnPhotosMenu.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = this.el.photoPopover && this.el.photoPopover.classList.contains('open');
-        setPhotoMenuOpen(!isOpen);
-      });
-    }
-
-    if (this.el.photoPopover) {
-      this.el.photoPopover.addEventListener('click', (e) => e.stopPropagation());
-    }
-
-    document.addEventListener('pointerdown', (e) => {
-      if (this.el.photoPopover && this.el.photoPopover.classList.contains('open')) {
-        if (!e.target.closest('.dock-menu-wrap')) setPhotoMenuOpen(false);
-      }
-    });
-
-    if (this.el.btnPhotosToggle) {
-      this.el.btnPhotosToggle.addEventListener('click', () => {
-        const next = !this.montage.enabled;
-        this.montage.setEnabled(next);
-        syncPhotosToggleUI(next);
-        setPhotoMenuOpen(false);
-        this._showStatus(next ? '已开启照片 · Photos On' : '已关闭照片 · Photos Off');
-      });
-    }
-
-    this.el.btnPhotos.addEventListener('click', () => {
-      setPhotoMenuOpen(false);
-      this.el.inpPhotos.click();
-    });
-    this.el.inpPhotos.addEventListener('change', async (e) => {
-      const files = e.target.files;
-      if (files && files.length > 0) {
-        await this.montage.replaceAllPhotos(files);
-        if (!this.montage.enabled) {
-          this.montage.setEnabled(true);
-          syncPhotosToggleUI(true);
-        }
-        const n = Math.min(24, files.length);
-        this._showStatus(`已替换 ${n} 张照片 · ${n} Photos Loaded`);
-      }
-      e.target.value = '';
-    });
-
     this.el.btnGesture.addEventListener('click', async () => {
       this._tryStartMusic(true);
       const ok = await this.gestures.toggle();
@@ -352,15 +280,6 @@ class FPVFireworksApp {
         document.body.classList.remove('pure-pip-on');
         if (this.el.btnPipPure) this.el.btnPipPure.classList.remove('active');
       }
-    });
-
-    this.el.btnMute.addEventListener('click', async () => {
-      if (!this.music.isPlaying) {
-        await this._tryStartMusic(true);
-        return;
-      }
-      this.music.setMuted(!this.music.muted);
-      this._syncMuteUI();
     });
 
     const togglePure = () => document.body.classList.toggle('pure-mode');
@@ -376,33 +295,8 @@ class FPVFireworksApp {
     }
   }
 
-  async _tryStartMusic(fromUserGesture = false) {
-    if (this.music.isPlaying && !this.music.audioEl.paused) {
-      this.el.musicPrompt.classList.add('hidden');
-      this._syncMuteUI();
-      return true;
-    }
-    const ok = await this.music.play();
-    if (ok) {
-      if (fromUserGesture && this.music.audioEl.currentTime < 0.35) {
-        this.director.jumpTo(0);
-        this.montage.reset();
-      }
-      this.el.musicPrompt.classList.add('hidden');
-      this._syncMuteUI();
-      if (fromUserGesture) this._showStatus('已开启音乐 · Sound On');
-      return true;
-    } else {
-      this.el.musicPrompt.classList.remove('hidden');
-      this._syncMuteUI();
-      return false;
-    }
-  }
-
-  _syncMuteUI() {
-    const on = this.music.isPlaying && !this.music.muted;
-    this.el.btnMute.textContent = on ? '音乐' : '静音';
-    this.el.btnMute.classList.toggle('active', on);
+  async _tryStartMusic() {
+    return false;
   }
 
   _showStatus(msg) {
@@ -480,14 +374,10 @@ class FPVFireworksApp {
         if (document.body.classList.contains('pure-mode') && this.el.btnPipPure) {
           this.el.btnPipPure.click();
         }
-      } else if (e.key === 'm' || e.key === 'M') {
-        this.el.btnMute.click();
       } else if (e.key === 'g' || e.key === 'G') {
         this.el.btnGesture.click();
       } else if (e.key === 'f' || e.key === 'F') {
         this.el.btnSalvo.click();
-      } else if (e.key === 'o' || e.key === 'O') {
-        if (this.el.btnPhotosToggle) this.el.btnPhotosToggle.click();
       } else if (e.key === 'Escape') {
         if (this.el.photoPopover) this.el.photoPopover.classList.remove('open');
         if (this.el.btnPhotosMenu) this.el.btnPhotosMenu.setAttribute('aria-expanded', 'false');
